@@ -7,9 +7,14 @@ let message = document.getElementById("message");
 async function getCoordinatesBasedOnRegionName() {
   const location = document.getElementById("location").value.trim();
 
+  if (!location) {
+    showMessage("Please enter a location in the search bar!");
+    return;
+  }
+
   const url =
     "https://geocoding-api.open-meteo.com/v1/search?name=" +
-    location +
+    encodeURIComponent(location) +
     "&count=1&language=en&format=json";
 
   let result = {};
@@ -22,6 +27,11 @@ async function getCoordinatesBasedOnRegionName() {
     result = await response.json();
   } catch (error) {
     console.error(error.message);
+  }
+
+  if (!result["results"] || result["results"].length === 0) {
+    showMessage("Location not found. Please try another search.");
+    return;
   }
 
   const latitude = result["results"][0]["latitude"];
@@ -37,7 +47,7 @@ export async function getDataFromAPI(latitude, longitude) {
     latitude +
     "&longitude=" +
     longitude +
-    "&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,precipitation_probability&current=is_day&temperature_unit=celsius";
+    "&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,precipitation_probability,is_day&current=is_day&temperature_unit=celsius&timezone=auto";
   try {
     const response = await fetch(url);
     if (!response.ok) {
@@ -46,14 +56,21 @@ export async function getDataFromAPI(latitude, longitude) {
     result = await response.json();
   } catch (error) {
     console.error(error.message);
+    showMessage("Could not load the weather data. Please try again.");
+    return;
   }
   data = result;
   weatherDataCleaner();
+  message.style.display = "none";
   showWeatherData(data, cleanedData);
-  message.remove();
 }
 
-export async function weatherDataCleaner() {
+function showMessage(text) {
+  message.textContent = text;
+  message.style.display = "";
+}
+
+export function weatherDataCleaner() {
   let dates = new Set(
     data["hourly"]["time"].map((b) => b.substring(0, b.indexOf("T"))),
   );
@@ -76,8 +93,9 @@ export async function weatherDataCleaner() {
       let wind = Math.round(data["hourly"]["wind_speed_10m"][hourIndex]);
       let code = data["hourly"]["weather_code"][hourIndex];
       let precipitation = Math.round(
-        data["hourly"]["precipitation_probability"][hourIndex],
+        data["hourly"]["precipitation_probability"][hourIndex] ?? 0,
       );
+      let isDay = data["hourly"]["is_day"][hourIndex];
 
       hourIndex++;
 
@@ -91,6 +109,7 @@ export async function weatherDataCleaner() {
         Wind: wind,
         Humidity: humidity,
         Code: code,
+        IsDay: isDay,
       };
     }
 
