@@ -56,24 +56,22 @@ function addDayInForecast(date) {
   winfo_forecast_day.appendChild(winfo_forecast_day_temp);
 
   winfo_forecast_day.className =
-    "winfo-forecast-day flex flex-col justify-center";
+    "winfo-forecast-day flex flex-col justify-center items-center shrink-0";
   newp.className = "flex justify-center";
   winfo_forecast_day_temp.className =
     "winfo-forecast-day-temp flex flex-row justify-between mt-[5px]";
   newp_1.className = "mr-[10px]";
 
-  let imgSize = "60px";
-  newimg.style.width = imgSize;
-  newimg.style.height = imgSize;
+  newimg.className = "w-[48px] h-[48px] sm:w-[60px] sm:h-[60px]";
 
   let codes = getGeneralCodeInThatDay(date);
   let repetitiveCode = getRepetitiveCode(codes);
 
-  newimg.src = getImage(repetitiveCode, rawData["current"]["is_day"]);
+  newimg.src = getImage(repetitiveCode, 1);
 
   newp.textContent = getDay(date);
-  newp_1.textContent = data[date]["Max_Temp"] + "ᵒ";
-  newp_2.textContent = data[date]["Min_Temp"] + "ᵒ";
+  newp_1.textContent = data[date]["Max_Temp"] + "°";
+  newp_2.textContent = data[date]["Min_Temp"] + "°";
   winfo_forecast_day.addEventListener(
     "click",
     () => {
@@ -106,7 +104,9 @@ export async function showWeatherData(_data, _cleanedData) {
 }
 
 export function getDay(date) {
-  let actualDate = new Date(date);
+  // Parse as local midnight; "YYYY-MM-DD" alone is parsed as UTC and can
+  // shift to the previous day in timezones west of GMT.
+  let actualDate = new Date(date + "T00:00");
   let day = "";
   switch (actualDate.getDay()) {
     case 0:

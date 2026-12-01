@@ -66,98 +66,146 @@ function addEventsToButtons() {
   );
 }
 
-function showChart(date, weatherData, mode) {
-  let hours = Object.keys(weatherData[date]["Hours"]);
-  let values = [];
+const CHART_UNITS = {
+  [mode.TEMPERATURE]: "°",
+  [mode.PRECIPITATION]: "%",
+  [mode.WIND]: "",
+};
 
-  for (let hour in weatherData[date]["Hours"]) {
-    values.push(weatherData[date]["Hours"][hour][mode]);
-  }
+let chart = null;
 
-  const chart = Highcharts.chart("container", {
+function updateCurrentDetails(hour) {
+  const hourData = weatherData[date]["Hours"][hour];
+  const units = rawAPIData["hourly_units"];
+
+  document.getElementById("unit").textContent = units["temperature_2m"];
+  document.getElementById("temperature").textContent = hourData["Temperature"];
+  document.getElementById("precipitation").textContent =
+    "Precipitation: " +
+    hourData["Precipitation"] +
+    units["precipitation_probability"];
+  document.getElementById("humidity").textContent =
+    "Humidity: " + hourData["Humidity"] + units["relative_humidity_2m"];
+  document.getElementById("wind").textContent =
+    "Wind: " + hourData["Wind"] + " " + units["wind_speed_10m"];
+  document.getElementById("day").textContent = getDay(date);
+
+  const isDay = hourData["IsDay"];
+  document.getElementById("code").textContent = getStatus(
+    hourData["Code"],
+    isDay,
+  );
+  document.getElementById("currentImgWeather").src = getImage(
+    hourData["Code"],
+    isDay,
+  );
+}
+
+function showChart(date, weatherData, chartMode) {
+  const hoursData = weatherData[date]["Hours"];
+  const hours = Object.keys(hoursData);
+  const values = hours.map((hour) => hoursData[hour][chartMode]);
+  const unit = CHART_UNITS[chartMode];
+
+  if (chart) chart.destroy();
+
+  chart = Highcharts.chart("container", {
     chart: {
       type: "areaspline",
+      backgroundColor: "transparent",
+      spacing: [20, 5, 5, 5],
+      style: { fontFamily: "inherit" },
     },
-    legend: {
-      enabled: false,
-    },
-    title: {
-      text: "",
-    },
-
-    yAxis: {
-      visible: false,
-    },
-
-    xAxis: {
-      lineWidth: 0,
-      categories: hours,
-    },
-
-    plotOptions: {
-      areaspline: {
-        fillOpacity: 0.5,
+    credits: { enabled: false },
+    legend: { enabled: false },
+    title: { text: "" },
+    tooltip: {
+      backgroundColor: "#341539",
+      borderColor: "#CE53E0",
+      style: { color: "#ffffff" },
+      formatter: function () {
+        const point = this.point || this;
+        return point.category + ": <b>" + point.y + unit + "</b>";
       },
     },
-
+    yAxis: {
+      visible: false,
+      // Keep some headroom above the highest point for its data label
+      maxPadding: 0.2,
+      min: chartMode === mode.TEMPERATURE ? null : 0,
+    },
+    xAxis: {
+      lineWidth: 0,
+      tickLength: 0,
+      categories: hours,
+      labels: {
+        step: 3,
+        style: { color: "rgba(255, 255, 255, 0.8)", fontSize: "11px" },
+      },
+    },
     plotOptions: {
+      areaspline: {
+        color: "#CE53E0",
+        lineWidth: 2,
+        fillColor: {
+          linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
+          stops: [
+            [0, "rgba(206, 83, 224, 0.6)"],
+            [1, "rgba(206, 83, 224, 0.05)"],
+          ],
+        },
+        marker: { radius: 3, fillColor: "#ffffff" },
+      },
       series: {
         dataLabels: {
           enabled: true,
+          // Label every third hour so the 24 values don't overlap
+          formatter: function () {
+            const point = this.point || this;
+            return point.index % 3 === 0 ? point.y + unit : null;
+          },
+          style: {
+            color: "#ffffff",
+            textOutline: "none",
+            fontWeight: "normal",
+            fontSize: "11px",
+          },
         },
         cursor: "pointer",
         point: {
           events: {
             click: function () {
-              let temperature = document.getElementById("temperature");
-              let precip = document.getElementById("precipitation");
-              let humidity = document.getElementById("humidity");
-              let wind = document.getElementById("wind");
-              let day = document.getElementById("day");
-              let code = document.getElementById("code");
-              let unit = document.getElementById("unit");
-              let currentImg = document.getElementById("currentImgWeather");
-
-              unit.innerHTML = rawAPIData["hourly_units"]["temperature_2m"];
-              temperature.innerHTML =
-                weatherData[date]["Hours"][this.category]["Temperature"];
-              precip.innerHTML =
-                "Precipitation: " +
-                weatherData[date]["Hours"][this.category]["Precipitation"] +
-                rawAPIData["hourly_units"]["precipitation_probability"];
-              humidity.innerHTML =
-                "Humidity: " +
-                weatherData[date]["Hours"][this.category]["Humidity"] +
-                rawAPIData["hourly_units"]["relative_humidity_2m"];
-              wind.innerHTML =
-                "Wind: " +
-                weatherData[date]["Hours"][this.category]["Wind"] +
-                " " +
-                rawAPIData["hourly_units"]["wind_speed_10m"];
-              day.innerHTML = getDay(date);
-              let codeFromData =
-                weatherData[date]["Hours"][this.category]["Code"];
-              let is_day = rawAPIData["current"]["is_day"];
-              let status = getStatus(codeFromData, is_day);
-              code.innerHTML = status;
-
-              currentImg.src = getImage(codeFromData, is_day);
+              updateCurrentDetails(this.category);
             },
           },
         },
       },
     },
-
-    series: [
-      {
-        name: "",
-        data: values,
-      },
-    ],
+    series: [{ name: chartMode, data: values }],
+    responsive: {
+      rules: [
+        {
+          // On narrow screens (phones) show fewer hour labels
+          condition: { maxWidth: 420 },
+          chartOptions: {
+            xAxis: { labels: { step: 6 } },
+            plotOptions: {
+              series: {
+                dataLabels: {
+                  formatter: function () {
+                    const point = this.point || this;
+                    return point.index % 6 === 0 ? point.y + unit : null;
+                  },
+                },
+              },
+            },
+          },
+        },
+      ],
+    },
   });
 
-  const firstPoint = chart.series[0].points[0];
-  if (firstPoint) firstPoint.firePointEvent("click");
+  if (hours.length > 0) updateCurrentDetails(hours[0]);
 }
 
 function removeClickDesignButtons(idButton) {

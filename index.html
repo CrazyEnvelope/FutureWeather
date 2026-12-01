@@ -9,38 +9,38 @@
     <script type="module" src="/src/datadisplay.js"></script>
   </head>
   <body
-    class="flex justify-center items-center m-[0px] h-[100vh] bg-[url(./img/background.jpg)] bg-cover text-white"
+    class="flex flex-col items-center m-[0px] min-h-[100dvh] px-[12px] sm:px-[20px] bg-[url(./img/background.jpg)] bg-cover bg-center text-white"
   > 
 
-  <div class="fixed top-10 left-0 w-full flex justify-center py-[10px] text-sm text-white/80">
-  <input id="location" type="text" placeholder="Search.." name="search" class="w-[300px] border-[2px] border-t-[#CE53E0] border-l-[#CE53E0] border-b-[#CE53E0] border-r-0 p-[5px]">
-  <button id="searchButton" type="submit" class="bg-[#CE53E0]/60 border-t-[1px] border-b-[1px] border-r-[1px] border-t-[#CE53E0] border-b-[#CE53E0] border-r-[#CE53E0] pl-[40px] pr-[40px] pt-[5px] pb-[5px]"><img src="src/img/search.png" width="24px" height="24px"></button>
+  <div class="w-full max-w-[700px] flex justify-center pt-[24px] sm:pt-[40px] pb-[16px] text-sm text-white/80">
+  <input id="location" type="text" placeholder="Search.." name="search" class="flex-1 min-w-0 max-w-[300px] border-[2px] border-t-[#CE53E0] border-l-[#CE53E0] border-b-[#CE53E0] border-r-0 p-[5px]">
+  <button id="searchButton" type="submit" class="bg-[#CE53E0]/60 border-t-[1px] border-b-[1px] border-r-[1px] border-t-[#CE53E0] border-b-[#CE53E0] border-r-[#CE53E0] px-[20px] sm:px-[40px] pt-[5px] pb-[5px]"><img src="src/img/search.png" width="24px" height="24px"></button>
 </div>
 
     <div
-      class="winfo w-[700px] h-[500px] border rounded-[20px] flex flex-col p-[20px] bg-[#341539]/60 border-[#CE53E0]"
+      class="winfo my-auto w-full max-w-[700px] md:h-[500px] border rounded-[20px] flex flex-col p-[14px] sm:p-[20px] bg-[#341539]/60 border-[#CE53E0]"
     >
       <div class="winfo-current flex flex-col">
-        <div class="winfo-current-details flex flex-row items-center">
+        <div class="winfo-current-details flex flex-row flex-wrap items-center gap-y-[10px]">
           <img id = "currentImgWeather"
             src="./src/img/day_icon/01d@2x.png"
             width="48px"
             height="48px"
             class="mr-[10px]"
           />
-          <p id="temperature" class="text-6xl mr-[10px]">27</p>
+          <p id="temperature" class="text-5xl sm:text-6xl mr-[10px]">27</p>
           <div
             class="winfo-current-details-buttons flex flex-row mb-auto mr-[10px]"
           >
-            <p id="unit"><sup>o</sup>C</button>
+            <p id="unit">°C</p>
           </div>
 
-          <div class="winfo-current-details-puv flex flex-col">
-            <p id="precipitation"">Precipitation: 0%</p>
+          <div class="winfo-current-details-puv order-last w-full flex flex-row justify-between text-sm sm:order-none sm:w-auto sm:flex-col sm:justify-start sm:text-base">
+            <p id="precipitation">Precipitation: 0%</p>
             <p id="humidity">Humidity: 0%</p>
             <p id="wind">Wind: 0 km/h</p>
           </div>
-          <div class="winfo-current-details-tds flex flex-col ml-auto">
+          <div class="winfo-current-details-tds flex flex-col ml-auto text-right sm:text-left">
             <p>Meteo</p>
             <p id="day">Mon.</p>
             <p id="code">Sunny</p>
@@ -49,26 +49,26 @@
         </div>
 
         <div class="winfo-current-graphics mt-[10px]">
-          <div class="winfo-current-graphics-buttons">
-            <button id="tempButton" type="button" class="mr-[10px]">Temperature</button>
-            <button id="precipButton" type="button" class="mr-[10px]">Precipitations</button>
-            <button id="windButton" type="button" class="mr-[10px]">Wind</button>
+          <div class="winfo-current-graphics-buttons flex flex-wrap gap-x-[10px] gap-y-[4px] text-sm sm:text-base">
+            <button id="tempButton" type="button" >Temperature</button>
+            <button id="precipButton" type="button" >Precipitations</button>
+            <button id="windButton" type="button" >Wind</button>
           </div>
           
           <div
             id="container"
-            class="winfo-current-graphics-draw flex h-[210px] mt-[10px]"
+            class="winfo-current-graphics-draw w-full h-[180px] sm:h-[210px] mt-[10px]"
           ></div>
         </div>
       </div>
-      <div id="message" class="winfo-msg ml-auto mr-auto mt-[-40px]">Please enter a location in the search bar!</div>
+      <div id="message" class="winfo-msg ml-auto mr-auto mt-[10px] md:mt-[-40px] text-center">Please enter a location in the search bar!</div>
       <div
         id="forecast"
-        class="winfo-forecast flex flex-row justify-between items-center h-[100vh]"
+        class="winfo-forecast flex flex-row justify-between items-center gap-[8px] flex-1 min-h-0 mt-[10px] pb-[4px] overflow-x-auto cursor-pointer"
       ></div>
     </div>
     <footer
-      class="fixed bottom-0 left-0 w-full flex justify-center py-[10px] text-sm text-white/80"
+      class="w-full flex justify-center text-center pt-[16px] pb-[10px] text-xs sm:text-sm text-white/80"
     >
       <p>&copy; 2026 Stanciu Stefan Alexandru - Designed & build with care</p>
     </footer>
